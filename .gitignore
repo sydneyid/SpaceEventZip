@@ -1,0 +1,25 @@
+# Build products
+Main2
+Main2.exe
+Main.exe
+build/
+*.o
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Local experiment outputs
+log.txt
+out.bin
+out.txt
+*_benchmark_results.csv
+event_rate_experiment*.csv
+tmp*/
+
+# Large local datasets — do not push
+jpeg_xe/
+DAVIS_dataset/
+jetson_inputs/
+InputData/*.raw
+*.xe

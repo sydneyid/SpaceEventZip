@@ -1,12 +1,14 @@
-# EventSat compressor — GNU Make for macOS, Linux, and Windows (MSYS2 / MinGW).
+# EventSat compressor — GNU Make for macOS, Linux, Windows (MSYS2 / MinGW), and Jetson.
 #
-#   make          → Main2 on macOS/Linux, Main2.exe on Windows
-#   make debug    → same, with -g
+#   make          → optimized Main2 (-O3); use this for paper timings
+#   make debug    → -g, no optimization
+#   make jetson   → -O3 -march=native for NVIDIA Jetson (Orin Nano / AGX / Xavier)
 #   make clean
 #
 # Override the compiler if needed:  make CXX=clang++
 
-CXXFLAGS ?= -std=c++17 -Wall
+OPTFLAGS ?= -O3 -DNDEBUG
+CXXFLAGS ?= -std=c++17 -Wall $(OPTFLAGS)
 SRC      := Main.cpp
 
 # Windows sets OS=Windows_NT in cmd, PowerShell, MSYS, and Git Bash.
@@ -28,12 +30,18 @@ endif
 
 TARGET := Main2$(EXEEXT)
 
-.PHONY: all debug clean mac linux windows
+.PHONY: all debug jetson clean mac linux windows
 
 all: $(TARGET)
 
-debug: CXXFLAGS += -g
+debug: OPTFLAGS :=
+debug: CXXFLAGS = -std=c++17 -Wall -g
 debug: $(TARGET)
+
+# Max-performance CPU build on Jetson. Enable max clocks first:
+#   sudo nvpmodel -m 0 && sudo jetson_clocks
+jetson: CXXFLAGS = -std=c++17 -Wall -O3 -DNDEBUG -march=native -mtune=native
+jetson: $(TARGET)
 
 $(TARGET): $(SRC)
 	@echo "Building $(TARGET) for $(DETECTED_OS) with $(CXX)"

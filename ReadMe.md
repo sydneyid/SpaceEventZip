@@ -48,10 +48,41 @@ Compiler path: `/usr/bin/g++`
 Install tools if needed (Debian/Ubuntu): `sudo apt install build-essential`
 
 ```
-/usr/bin/g++ -std=c++17 -Wall -o Main2 Main.cpp
+/usr/bin/g++ -std=c++17 -Wall -O3 -DNDEBUG -o Main2 Main.cpp
 ```
 
 Or from the project root: `make`. Output binary: `Main2`
+
+### NVIDIA Jetson (Orin Nano / AGX / Xavier)
+The encoder is CPU-only C++17. It does not use CUDA. On the board:
+
+```
+sudo apt install build-essential python3
+sudo nvpmodel -m 0          # max power mode (module-dependent)
+sudo jetson_clocks          # lock max clocks
+make jetson                 # -O3 -march=native
+```
+
+Prepare lightweight JPEG-XE inputs on a desktop (needs the `jpeg_xe` folder; star-tracking CSV converts without `xe_to_csv`):
+
+```
+python3 prepare_jetson_inputs.py
+rsync -av --exclude jpeg_xe --exclude '*.xe' ./  jetson:~/SpaceEventZip/
+```
+
+Then on the Jetson:
+
+```
+python3 run_jetson_benchmark.py \
+  --inputs jetson_inputs/activemarkers_handheld.txt \
+           jetson_inputs/industrial_counting.txt \
+           jetson_inputs/industrial_spray.txt \
+           jetson_inputs/industrial_fluidflow.txt \
+           jetson_inputs/surveillance_startracking.txt \
+  --tegrastats --repeats 3
+```
+
+`--limit-events 2000000` if the 8 GB board OOMs on the full star-tracking sequence. Real-time means `Lambda_c < 1` in `jetson_benchmark_results.csv`. The Jetson is the EventSat-class payload computer, not a radiation-hardened LEON; report power and RSS with the delay factors.
 
 ### CMake (any OS)
 ```
